@@ -1,0 +1,901 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>[hidden]{display:none!important}</style>
+<title>Roblox เครื่องเก่า</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap">
+<style>
+/* Layout: one column laid out like a service tag. The machine's readout comes first, then the verdict, then numbered steps. */
+:root {
+  --paper: #eff3ef;
+  --panel: #fbfcfb;
+  --ink: #14201a;
+  --muted: #52645a;
+  --line: #cfd9d2;
+  --accent: #0a6b5a;
+  --accent-ink: #ffffff;
+  --good: #17794a;
+  --warn: #9a5200;
+  --bad: #b3261e;
+  --code-bg: #101a15;
+  --code-ink: #d8eadf;
+  --code-line: #233229;
+  --font-body: "IBM Plex Sans Thai", "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #0e1511;
+    --panel: #151f19;
+    --ink: #e2ece5;
+    --muted: #9bb0a3;
+    --line: #27362e;
+    --accent: #4fc3a1;
+    --accent-ink: #06231a;
+    --good: #5fd08f;
+    --warn: #f0aa4d;
+    --bad: #ff8f86;
+    --code-bg: #0a100d;
+    --code-ink: #d8eadf;
+    --code-line: #1f2d26;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #0e1511;
+  --panel: #151f19;
+  --ink: #e2ece5;
+  --muted: #9bb0a3;
+  --line: #27362e;
+  --accent: #4fc3a1;
+  --accent-ink: #06231a;
+  --good: #5fd08f;
+  --warn: #f0aa4d;
+  --bad: #ff8f86;
+  --code-bg: #0a100d;
+  --code-ink: #d8eadf;
+  --code-line: #1f2d26;
+  color-scheme: dark;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 1rem/1.7 var(--font-body);
+  padding-block: 28px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 44rem; margin: 0 auto; display: grid; gap: 36px; }
+.wrap > section, .wrap > header { min-width: 0; }
+
+.eyebrow { margin: 0; font-size: .85rem; color: var(--muted); }
+h1 { font: 600 clamp(1.8rem, 6.5vw, 2.5rem)/1.2 var(--font-body); margin: .3rem 0 .7rem; text-wrap: balance; }
+h2 { font: 600 1.2rem/1.35 var(--font-body); margin: 0 0 .75rem; text-wrap: balance; }
+.lede { margin: 0; color: var(--muted); max-width: 40rem; }
+.fine { font-size: .875rem; line-height: 1.6; color: var(--muted); margin: .65rem 0 0; }
+a { color: var(--accent); text-underline-offset: 3px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 6px; }
+
+.readout { margin: 0; display: grid; }
+.readout > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 9.5rem) minmax(0, 1fr);
+  gap: .25rem 1rem;
+  padding: .6rem 1rem;
+  border-top: 1px solid var(--line);
+}
+.readout > div:first-child { border-top: 0; }
+.readout dt { font-weight: 500; color: var(--muted); }
+.readout dd { margin: 0; overflow-wrap: anywhere; }
+.mono { font-family: var(--font-mono); font-size: .9em; }
+
+.targets { display: flex; flex-wrap: wrap; gap: .5rem; }
+.chip {
+  font: 500 .95rem/1.2 var(--font-body);
+  padding: .55rem .85rem;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: .5rem;
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--ink);
+  border-radius: 4px;
+  cursor: pointer;
+}
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.chip .tag { font-size: .72rem; line-height: 1.5; border: 1px solid currentColor; border-radius: 3px; padding: 0 .35rem; }
+
+.vrow { padding: .85rem 1rem; border-top: 1px solid var(--line); display: grid; gap: .3rem; min-width: 0; }
+.vrow:first-child { border-top: 0; }
+.vhead { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; }
+.vlabel { font-weight: 600; }
+.vtext { margin: 0; overflow-wrap: anywhere; }
+.pill { font: 500 .8rem/1.5 var(--font-body); padding: 0 .55rem; border: 1px solid currentColor; border-radius: 3px; white-space: nowrap; }
+.pill.good { color: var(--good); }
+.pill.warn { color: var(--warn); }
+.pill.bad { color: var(--bad); }
+.pill.muted { color: var(--muted); }
+.checks { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.checks li { display: flex; align-items: baseline; gap: .6rem; min-width: 0; }
+.checks span.txt { min-width: 0; overflow-wrap: anywhere; }
+
+.steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 24px; counter-reset: s; }
+.steps > li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0 .75rem; counter-increment: s; }
+.steps > li::before { content: counter(s); font: 500 1.15rem/1.5 var(--font-mono); color: var(--accent); }
+.steps .body { display: grid; gap: .55rem; min-width: 0; align-content: start; }
+.steps h3 { font: 600 1.02rem/1.5 var(--font-body); margin: 0; }
+.steps p { margin: 0; color: var(--muted); }
+.links { list-style: none; margin: 0; padding: 0; display: grid; gap: .25rem; }
+
+.cmd { display: flex; gap: .5rem; align-items: stretch; }
+.cmd pre {
+  margin: 0; flex: 1; min-width: 0; overflow-x: auto;
+  background: var(--code-bg); color: var(--code-ink);
+  border: 1px solid var(--code-line); border-radius: 4px;
+  padding: .6rem .85rem; font: 400 .85rem/1.6 var(--font-mono);
+}
+.btn {
+  font: 500 .875rem/1.3 var(--font-body);
+  padding: .5rem .85rem; min-height: 40px;
+  border: 1px solid var(--accent); color: var(--accent); background: transparent;
+  border-radius: 4px; cursor: pointer;
+}
+.btn:hover { background: var(--accent); color: var(--accent-ink); }
+.scriptrow { display: flex; flex-wrap: wrap; gap: .5rem .75rem; align-items: center; }
+details.scriptview { min-width: 0; }
+details.scriptview summary { cursor: pointer; color: var(--accent); }
+details.scriptview pre {
+  margin: .5rem 0 0; max-height: 22rem; overflow: auto;
+  background: var(--code-bg); color: var(--code-ink);
+  border: 1px solid var(--code-line); border-radius: 4px;
+  padding: .75rem .9rem; font: 400 .8rem/1.6 var(--font-mono);
+}
+
+.notes ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; color: var(--muted); }
+</style>
+
+</head>
+<body>
+<main class="wrap">
+  <header>
+    <p class="eyebrow">ตรวจในเครื่องนี้ ไม่ส่งข้อมูลออกไปที่ไหน</p>
+    <h1>Roblox เครื่องเก่า</h1>
+    <p class="lede">เปิดหน้านี้บนเครื่องที่จะใช้เล่นหรือสร้างแมพ หน้านี้อ่านสเปกจากเบราว์เซอร์ แล้วบอกว่าทางไหนใช้ได้ พร้อมขั้นตอนติดตั้งทีละข้อ</p>
+  </header>
+
+  <section aria-labelledby="h-machine">
+    <h2 id="h-machine">เครื่องนี้</h2>
+    <div class="panel"><dl id="readout" class="readout"></dl></div>
+    <p class="fine">ค่าเหล่านี้อ่านจากเบราว์เซอร์ บางค่าเป็นค่าประมาณ ตัวตรวจจริงคือสคริปต์ติดตั้งที่มีโหมด --check</p>
+  </section>
+
+  <section id="targets-sec" aria-labelledby="h-target">
+    <h2 id="h-target">จะใช้กับเครื่องแบบไหน</h2>
+    <div id="targets" class="targets" role="group" aria-labelledby="h-target"></div>
+    <p class="fine">เปิดหน้านี้บนมือถือเพื่อวางแผนให้คอมอีกเครื่อง ก็เลือกชนิดเครื่องเองได้</p>
+  </section>
+
+  <section aria-labelledby="verdict-title">
+    <h2 id="verdict-title">สรุป</h2>
+    <div class="panel" id="verdict"></div>
+    <p class="fine" id="verdict-note" hidden></p>
+  </section>
+
+  <section id="steps-sec" aria-labelledby="steps-title">
+    <h2 id="steps-title">ขั้นตอน</h2>
+    <div id="steps"></div>
+  </section>
+
+  <section class="notes" aria-labelledby="h-notes">
+    <h2 id="h-notes">ข้อควรรู้</h2>
+    <ul>
+      <li>ตัวช่วยนี้ไม่แจกไฟล์ของ Roblox และไม่แก้ตัวเกม ทุกอย่างดึงจากแหล่งทางการ ได้แก่ Flathub ร้านแอปมือถือ และเว็บ Roblox</li>
+      <li>Sober และ Vinegar เป็นโครงการของชุมชน ไม่ได้เกี่ยวข้องกับ Roblox ถ้า Roblox อัปเดตแล้วเปิดไม่ได้ ต้องรอเวอร์ชันใหม่ของโครงการ</li>
+      <li>Sober เป็นโปรแกรมซอร์สปิด ถ้าไม่สบายใจ ให้ใช้ตัวทางการบน Windows หรือมือถือแทน</li>
+      <li>หน้านี้ไม่เกี่ยวข้องกับ Roblox Corporation</li>
+    </ul>
+  </section>
+</main>
+
+<script type="text/plain" id="setup-script">#!/usr/bin/env bash
+# roblox-linux-setup.sh
+# ตัวติดตั้ง Roblox สำหรับ Linux บนเครื่องเก่า
+#   - Sober   : เล่นเกม Roblox (ไม่เป็นทางการ)
+#   - Vinegar : ใช้ Roblox Studio สร้างแมพ (ไม่เป็นทางการ)
+# ดึงจาก Flathub เท่านั้น ไม่แจกไฟล์ของ Roblox และไม่แก้ตัวเกม
+#
+# วิธีใช้:
+#   bash roblox-linux-setup.sh --check   ตรวจเครื่องอย่างเดียว ไม่ติดตั้ง
+#   bash roblox-linux-setup.sh           ติดตั้ง Sober และ Vinegar
+#   bash roblox-linux-setup.sh --help    ดูตัวเลือกทั้งหมด
+
+set -u
+
+SOBER_ID="org.vinegarhq.Sober"
+VINEGAR_ID="org.vinegarhq.Vinegar"
+FLATHUB_URL="https://dl.flathub.org/repo/flathub.flatpakrepo"
+
+MODE="install"
+WANT_PLAYER=1
+WANT_STUDIO=1
+ASSUME_YES=0
+FORCE=0
+FAILS=0
+WARNS=0
+
+if [ -t 1 ]; then
+  C_OK=$'\033[32m'
+  C_WARN=$'\033[33m'
+  C_BAD=$'\033[31m'
+  C_OFF=$'\033[0m'
+else
+  C_OK=""
+  C_WARN=""
+  C_BAD=""
+  C_OFF=""
+fi
+
+info() { printf '%s\n' "$*"; }
+ok()   { printf '%s[ผ่าน]%s %s\n' "$C_OK" "$C_OFF" "$*"; }
+warn() { printf '%s[ระวัง]%s %s\n' "$C_WARN" "$C_OFF" "$*"; WARNS=$((WARNS + 1)); }
+bad()  { printf '%s[ไม่ผ่าน]%s %s\n' "$C_BAD" "$C_OFF" "$*"; FAILS=$((FAILS + 1)); }
+
+usage() {
+  cat <<'EOF'
+ตัวเลือก:
+  --check          ตรวจเครื่องอย่างเดียว ไม่ติดตั้งอะไร
+  --player-only    ติดตั้งเฉพาะ Sober (เล่นเกม)
+  --studio-only    ติดตั้งเฉพาะ Vinegar (Roblox Studio)
+  --uninstall      ถอน Sober และ Vinegar ออก
+  -y, --yes        ตอบ "ใช่" ทุกคำถามอัตโนมัติ
+  --force          ติดตั้งต่อแม้ตรวจเครื่องแล้วไม่ผ่าน
+  -h, --help       แสดงข้อความนี้
+EOF
+}
+
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --check) MODE="check" ;;
+    --uninstall) MODE="uninstall" ;;
+    --player-only) WANT_PLAYER=1; WANT_STUDIO=0 ;;
+    --studio-only) WANT_PLAYER=0; WANT_STUDIO=1 ;;
+    -y|--yes) ASSUME_YES=1 ;;
+    --force) FORCE=1 ;;
+    -h|--help) usage; exit 0 ;;
+    *)
+      printf 'ไม่รู้จักตัวเลือก: %s\n\n' "$1" >&2
+      usage >&2
+      exit 2
+      ;;
+  esac
+  shift
+done
+
+confirm() {
+  local ans
+  if [ "$ASSUME_YES" -eq 1 ]; then
+    return 0
+  fi
+  printf '%s [y/N] ' "$1"
+  read -r ans || ans=""
+  case "$ans" in
+    y|Y|yes|YES|ใช่) return 0 ;;
+    *) return 1 ;;
+  esac
+}
+
+# kernel ต้องเป็น 5.11 ขึ้นไป
+kernel_ok() {
+  local v major minor
+  v=$(uname -r)
+  major=${v%%.*}
+  v=${v#*.}
+  minor=${v%%[!0-9]*}
+  case "$major$minor" in
+    ''|*[!0-9]*) return 1 ;;
+  esac
+  [ "$major" -gt 5 ] || { [ "$major" -eq 5 ] && [ "$minor" -ge 11 ]; }
+}
+
+check_system() {
+  local arch mem_kb mem_gb avail_kb avail_gb gles_line
+
+  info "== ตรวจเครื่อง =="
+
+  arch=$(uname -m)
+  if [ "$arch" = "x86_64" ]; then
+    ok "CPU แบบ 64-bit (x86_64)"
+  else
+    bad "CPU เป็น $arch แต่ Sober ต้องใช้ x86_64"
+  fi
+
+  if kernel_ok; then
+    ok "kernel $(uname -r) (ต้องการ 5.11 ขึ้นไป)"
+  else
+    bad "kernel $(uname -r) เก่าเกินไป ต้องการ 5.11 ขึ้นไป ให้ลงระบบเวอร์ชันใหม่กว่านี้"
+  fi
+
+  if grep -qw sse4_1 /proc/cpuinfo 2>/dev/null; then
+    ok "CPU รองรับ SSE4.1"
+  else
+    bad "CPU ไม่รองรับ SSE4.1 (เครื่องเก่ามาก) Sober จะเปิดไม่ได้"
+  fi
+
+  gles_line=""
+  if command -v glxinfo >/dev/null 2>&1; then
+    gles_line=$(glxinfo 2>/dev/null | grep -m1 "OpenGL ES profile version string")
+  elif command -v eglinfo >/dev/null 2>&1; then
+    gles_line=$(eglinfo 2>/dev/null | grep -m1 "OpenGL ES profile version string")
+  fi
+  if [ -n "$gles_line" ]; then
+    case "$gles_line" in
+      *"OpenGL ES 3."*|*"OpenGL ES 4."*)
+        ok "การ์ดจอรองรับ OpenGL ES 3.0 ขึ้นไป"
+        ;;
+      *)
+        bad "การ์ดจอรองรับ OpenGL ES ต่ำกว่า 3.0 ($gles_line)"
+        ;;
+    esac
+  else
+    warn "ตรวจ OpenGL ES ไม่ได้ ติดตั้ง mesa-utils แล้วรันใหม่เพื่อตรวจ หรือข้ามไปก่อนก็ได้"
+  fi
+
+  mem_kb=$(awk '/^MemTotal:/ {print $2}' /proc/meminfo 2>/dev/null)
+  mem_kb=${mem_kb:-0}
+  mem_gb=$(awk -v k="$mem_kb" 'BEGIN { printf "%.1f", k / 1048576 }')
+  if [ "$mem_kb" -ge 3500000 ]; then
+    ok "RAM ${mem_gb} GB"
+  else
+    warn "RAM ${mem_gb} GB น้อย เกมอาจกระตุก และ Studio อาจเปิดไม่ไหว (แนะนำ 4 GB ขึ้นไป)"
+  fi
+
+  avail_kb=$(df -Pk "$HOME" 2>/dev/null | awk 'NR==2 {print $4}')
+  avail_kb=${avail_kb:-0}
+  avail_gb=$(awk -v k="$avail_kb" 'BEGIN { printf "%.1f", k / 1048576 }')
+  if [ "$avail_kb" -ge 5242880 ]; then
+    ok "พื้นที่ว่างในโฟลเดอร์บ้าน ${avail_gb} GB"
+  else
+    warn "พื้นที่ว่างในโฟลเดอร์บ้าน ${avail_gb} GB น้อย ควรมี 5 GB ขึ้นไป"
+  fi
+
+  if getent hosts dl.flathub.org >/dev/null 2>&1; then
+    ok "ต่อเน็ตถึง Flathub ได้"
+  else
+    warn "ต่อ dl.flathub.org ไม่ได้ ตรวจอินเทอร์เน็ตก่อนติดตั้ง"
+  fi
+
+  if command -v flatpak >/dev/null 2>&1; then
+    ok "มี Flatpak แล้ว ($(flatpak --version))"
+  else
+    warn "ยังไม่มี Flatpak โหมดติดตั้งจะลงให้"
+  fi
+}
+
+install_flatpak() {
+  if ! command -v sudo >/dev/null 2>&1; then
+    bad "ต้องมี sudo เพื่อติดตั้ง Flatpak ให้ลงเองตาม https://flatpak.org/setup/ แล้วรันใหม่"
+    return 1
+  fi
+  if command -v apt-get >/dev/null 2>&1; then
+    sudo apt-get update && sudo apt-get install -y flatpak
+  elif command -v dnf >/dev/null 2>&1; then
+    sudo dnf install -y flatpak
+  elif command -v pacman >/dev/null 2>&1; then
+    sudo pacman -S --needed --noconfirm flatpak
+  elif command -v zypper >/dev/null 2>&1; then
+    sudo zypper --non-interactive install flatpak
+  else
+    bad "ไม่รู้จักตัวจัดการแพ็กเกจของระบบนี้ ให้ลง Flatpak ตาม https://flatpak.org/setup/ แล้วรันใหม่"
+    return 1
+  fi
+}
+
+install_app() {
+  local id="$1" name="$2"
+  if flatpak info --user "$id" >/dev/null 2>&1; then
+    ok "$name ติดตั้งอยู่แล้ว (อัปเดตด้วย: flatpak update --user)"
+    return 0
+  fi
+  info "กำลังติดตั้ง $name จาก Flathub ครั้งแรกอาจโหลดนาน..."
+  if flatpak install --user -y flathub "$id"; then
+    ok "ติดตั้ง $name เรียบร้อย"
+  else
+    bad "ติดตั้ง $name ไม่สำเร็จ ตรวจอินเทอร์เน็ตกับพื้นที่ว่าง แล้วรันสคริปต์ใหม่"
+    return 1
+  fi
+}
+
+do_install() {
+  local failed=0
+
+  check_system
+  info ""
+
+  if [ "$FAILS" -gt 0 ] && [ "$FORCE" -ne 1 ]; then
+    info "เครื่องนี้ไม่ผ่านเงื่อนไขขั้นต่ำ จึงยังไม่ติดตั้ง"
+    info "ถ้าอยากลองต่อเอง ให้รันใหม่ด้วย --force"
+    return 1
+  fi
+
+  if ! command -v flatpak >/dev/null 2>&1; then
+    if confirm "ต้องติดตั้ง Flatpak ก่อน (จะขอรหัสผ่านผู้ดูแลเครื่อง) ดำเนินการต่อไหม?"; then
+      install_flatpak || return 1
+    else
+      info "ยกเลิก"
+      return 1
+    fi
+    if ! command -v flatpak >/dev/null 2>&1; then
+      bad "ติดตั้ง Flatpak ไม่สำเร็จ"
+      return 1
+    fi
+  fi
+
+  info "เพิ่มแหล่งซอฟต์แวร์ Flathub..."
+  if ! flatpak remote-add --user --if-not-exists flathub "$FLATHUB_URL"; then
+    bad "เพิ่ม Flathub ไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วรันใหม่"
+    return 1
+  fi
+
+  if [ "$WANT_PLAYER" -eq 1 ]; then
+    install_app "$SOBER_ID" "Sober (เล่นเกม)" || failed=1
+  fi
+  if [ "$WANT_STUDIO" -eq 1 ]; then
+    install_app "$VINEGAR_ID" "Vinegar (Roblox Studio)" || failed=1
+  fi
+
+  if [ "$failed" -eq 1 ]; then
+    return 1
+  fi
+
+  info ""
+  info "== เสร็จแล้ว =="
+  if [ "$WANT_PLAYER" -eq 1 ]; then
+    info "เล่นเกม      : เปิด Sober จากเมนูแอป หรือพิมพ์ flatpak run $SOBER_ID"
+    info "               ครั้งแรกอาจโหลดไฟล์เพิ่ม ทำตามที่หน้าจอบอก"
+  fi
+  if [ "$WANT_STUDIO" -eq 1 ]; then
+    info "สร้างแมพ     : เปิด Vinegar แล้วกด Install Studio (flatpak run $VINEGAR_ID)"
+  fi
+  info ""
+  info "ข้อควรรู้: Sober และ Vinegar เป็นโครงการของชุมชน ไม่ได้เกี่ยวข้องกับ Roblox"
+  info "           ถ้า Roblox อัปเดตแล้วเปิดไม่ได้ ให้รอเวอร์ชันใหม่ แล้วรัน flatpak update --user"
+  info "           ถ้าเมนูแอปยังไม่ขึ้น ให้ออกจากระบบแล้วเข้าใหม่ 1 ครั้ง"
+  return 0
+}
+
+do_uninstall() {
+  local id
+  if ! command -v flatpak >/dev/null 2>&1; then
+    info "ไม่พบ Flatpak ไม่มีอะไรให้ถอน"
+    return 0
+  fi
+  for id in "$SOBER_ID" "$VINEGAR_ID"; do
+    if flatpak info --user "$id" >/dev/null 2>&1; then
+      if confirm "ถอน $id ออกไหม?"; then
+        flatpak uninstall --user -y "$id"
+      fi
+    fi
+  done
+  info "ข้อมูลของแอปยังอยู่ที่ ~/.var/app ลบเองได้ถ้าไม่ต้องการ"
+  return 0
+}
+
+# ติดตั้งและถอนต้องไม่ใช้ root (flatpak --user จะลงผิดที่)
+if [ "$MODE" != "check" ] && [ "$(id -u)" -eq 0 ]; then
+  echo "อย่ารันด้วย root หรือ sudo สคริปต์จะขอรหัสผ่านเองเมื่อจำเป็น" >&2
+  exit 1
+fi
+
+case "$MODE" in
+  check)
+    check_system
+    info ""
+    if [ "$FAILS" -eq 0 ]; then
+      info "สรุป: เครื่องนี้ผ่านเงื่อนไขขั้นต่ำ (เตือน $WARNS ข้อ) รันโดยไม่ใส่ --check เพื่อติดตั้ง"
+      exit 0
+    fi
+    info "สรุป: ไม่ผ่าน $FAILS ข้อ (เตือน $WARNS ข้อ) เครื่องนี้น่าจะใช้ Sober ไม่ได้"
+    exit 1
+    ;;
+  uninstall)
+    do_uninstall
+    exit $?
+    ;;
+  *)
+    do_install
+    exit $?
+    ;;
+esac</script>
+<script>
+(() => {
+  'use strict';
+  document.documentElement.lang = 'th';
+
+  const $ = (s) => document.querySelector(s);
+
+  function h(tag, props, ...kids) {
+    const el = document.createElement(tag);
+    if (props) {
+      for (const [k, v] of Object.entries(props)) {
+        if (v == null || v === false) continue;
+        if (k === 'class') el.className = v;
+        else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+        else el.setAttribute(k, v === true ? '' : v);
+      }
+    }
+    for (const kid of kids.flat()) {
+      if (kid == null || kid === false) continue;
+      el.append(kid.nodeType ? kid : document.createTextNode(String(kid)));
+    }
+    return el;
+  }
+
+  /* ---------- content ---------- */
+  const L = {
+    dl: 'https://www.roblox.com/download',
+    create: 'https://create.roblox.com/',
+    play: 'https://play.google.com/store/apps/details?id=com.roblox.client',
+    appstore: 'https://apps.apple.com/app/roblox/id431946152',
+    mint: 'https://linuxmint.com/download.php',
+    rufus: 'https://rufus.ie/',
+    etcher: 'https://etcher.balena.io/'
+  };
+  const SOBER_REQ = 'เงื่อนไขของ Sober: kernel 5.11 ขึ้นไป, CPU x86-64 ที่มี SSE4.1, การ์ดจอรองรับ OpenGL ES 3.0';
+  const STATE = { good: 'ได้', warn: 'ลองได้', bad: 'ไม่ได้' };
+
+  const T = {
+    'win-new': {
+      label: 'Windows 10 / 11',
+      verdict: [
+        ['เล่นเกม', 'good', 'ติดตั้ง Roblox ตัวทางการได้เลย (ต้องเป็น Windows 10 หรือ 11 แบบ 64-bit)'],
+        ['สร้างแมพ', 'good', 'ใช้ Roblox Studio ตัวทางการ']
+      ],
+      steps: [
+        { title: 'ติดตั้ง Roblox', text: 'เข้า roblox.com ล็อกอิน แล้วกดเล่นเกมใดก็ได้ ตัวติดตั้งจะโหลดให้เอง', links: [{ href: L.dl, label: 'หน้าดาวน์โหลดของ Roblox' }] },
+        { title: 'ติดตั้ง Studio ถ้าจะสร้างแมพ', text: 'ดาวน์โหลด Roblox Studio จากหน้าสำหรับนักสร้าง', links: [{ href: L.create, label: 'create.roblox.com' }] },
+        { title: 'ถ้าเครื่องอืด', text: 'กด Esc ในเกม เข้า Settings แล้วตั้ง Graphics Mode เป็น Manual จากนั้นลด Graphics Quality ปิดโปรแกรมอื่นที่เปิดค้างไว้' }
+      ]
+    },
+    'win-old': {
+      label: 'Windows 7 / 8 หรือแบบ 32-bit',
+      verdict: [
+        ['เล่นเกม', 'bad', 'Roblox ทางการต้องใช้ Windows 10 หรือ 11 แบบ 64-bit เครื่องนี้ไม่เข้าเงื่อนไข'],
+        ['สร้างแมพ', 'bad', 'Studio ทางการอิงเงื่อนไขเดียวกัน ตรวจอีกครั้งที่หน้า Studio setup ของ Roblox'],
+        ['ทางออก', 'warn', 'ลง Linux แทน แล้วใช้ Sober กับ Vinegar ซึ่งเป็นตัวไม่เป็นทางการ ใช้ได้ถ้า CPU และการ์ดจอผ่านเงื่อนไข']
+      ],
+      req: SOBER_REQ,
+      steps: [
+        { title: 'สำรองไฟล์สำคัญ', text: 'ลง Linux แบบเต็มเครื่องอาจลบ Windows เดิมทั้งหมด ย้ายรูปและเอกสารไปไว้ที่อื่นก่อน' },
+        { title: 'ทำ USB สำหรับลอง Linux', text: 'ใช้ USB ขนาด 8 GB ขึ้นไป ดาวน์โหลด Linux Mint รุ่น Xfce ซึ่งเบากว่ารุ่นอื่น แล้วเขียนลง USB ด้วย Rufus (บน Windows) หรือ balenaEtcher', links: [{ href: L.mint, label: 'ดาวน์โหลด Linux Mint' }, { href: L.rufus, label: 'Rufus' }, { href: L.etcher, label: 'balenaEtcher' }] },
+        { title: 'บูตจาก USB แบบ live', text: 'เปิดเครื่องแล้วกด F12, F2 หรือ Esc (แต่ละยี่ห้อไม่เหมือนกัน) เพื่อเลือกบูตจาก USB แล้วเลือกลองใช้โดยไม่ติดตั้ง' },
+        { title: 'ตรวจเครื่องด้วยสคริปต์', text: 'เปิดเทอร์มินัล สร้างไฟล์สคริปต์ แล้วรันโหมดตรวจ ในโหมด live ให้ตรวจอย่างเดียว เพราะของที่ลงไว้จะหายเมื่อปิดเครื่อง', cmd: ['nano roblox-linux-setup.sh', 'bash roblox-linux-setup.sh --check'], script: true },
+        { title: 'ติดตั้ง Linux ลงเครื่อง ถ้าตรวจผ่าน', text: 'ดับเบิลคลิก Install Linux Mint บนหน้าจอ แล้วทำตามขั้นตอนของแท็บ Linux ต่อ', goto: 'linux' }
+      ]
+    },
+    linux: {
+      label: 'Linux',
+      verdict: [
+        ['เล่นเกม', 'warn', 'ใช้ Sober ซึ่งเป็นตัวไม่เป็นทางการ เปิดได้ครั้งละหนึ่งหน้าต่าง'],
+        ['สร้างแมพ', 'warn', 'ใช้ Vinegar รัน Roblox Studio เครื่องอ่อนมากอาจกระตุก']
+      ],
+      req: SOBER_REQ,
+      steps: [
+        { title: 'เปิดเทอร์มินัล', text: 'กด Ctrl+Alt+T หรือหาโปรแกรม Terminal ในเมนู' },
+        { title: 'สร้างไฟล์สคริปต์', text: 'พิมพ์คำสั่งนี้ แล้ววางสคริปต์ที่คัดลอกจากปุ่มด้านล่าง จากนั้นกด Ctrl+O, Enter, Ctrl+X', cmd: ['nano roblox-linux-setup.sh'], script: true },
+        { title: 'ตรวจเครื่องก่อน', text: 'สคริปต์ตรวจ kernel, CPU, การ์ดจอ, RAM และพื้นที่ว่าง ขั้นนี้ยังไม่ติดตั้งอะไร', cmd: ['bash roblox-linux-setup.sh --check'] },
+        { title: 'ติดตั้ง', text: 'สคริปต์ลง Flatpak ให้ถ้ายังไม่มี แล้วโหลด Sober กับ Vinegar จาก Flathub ใช้ --player-only หรือ --studio-only ถ้าต้องการอย่างเดียว', cmd: ['bash roblox-linux-setup.sh'] },
+        { title: 'เปิดใช้', text: 'เล่นเกม: เปิด Sober จากเมนูแอป สร้างแมพ: เปิด Vinegar แล้วกด Install Studio ถ้าเมนูยังไม่ขึ้น ให้ออกจากระบบแล้วเข้าใหม่หนึ่งครั้ง หรือใช้สองคำสั่งนี้', cmd: ['flatpak run org.vinegarhq.Sober', 'flatpak run org.vinegarhq.Vinegar'] }
+      ]
+    },
+    android: {
+      label: 'Android / Chromebook',
+      verdict: [
+        ['เล่นเกม', 'good', 'ใช้แอป Roblox ทางการจาก Google Play (Chromebook ต้องเปิด Play Store ไว้)'],
+        ['สร้างแมพ', 'bad', 'Roblox Studio รันบนมือถือและ Chromebook ไม่ได้ ตามเอกสารของ Roblox สร้างแมพต้องใช้คอม']
+      ],
+      steps: [
+        { title: 'ติดตั้งแอป', text: 'โหลด Roblox จาก Google Play แล้วล็อกอินด้วยบัญชีเดิม', links: [{ href: L.play, label: 'Roblox บน Google Play' }] },
+        { title: 'ถ้าเครื่องอืด', text: 'ลดคุณภาพกราฟิกในเมนู Settings ของเกม และปิดแอปอื่นที่เปิดค้างไว้' },
+        { title: 'อยากสร้างแมพ', text: 'ต้องหาคอมสักเครื่อง ถ้ามีคอมเก่าอยู่ ดูแท็บ Windows 7 / 8 หรือ Linux', goto: 'win-old' }
+      ]
+    },
+    ios: {
+      label: 'iPhone / iPad',
+      verdict: [
+        ['เล่นเกม', 'good', 'ใช้แอป Roblox ทางการจาก App Store'],
+        ['สร้างแมพ', 'bad', 'Roblox Studio รันบนมือถือและแท็บเล็ตไม่ได้ ตามเอกสารของ Roblox สร้างแมพต้องใช้คอม']
+      ],
+      steps: [
+        { title: 'ติดตั้งแอป', text: 'โหลด Roblox จาก App Store แล้วล็อกอินด้วยบัญชีเดิม', links: [{ href: L.appstore, label: 'Roblox บน App Store' }] },
+        { title: 'อยากสร้างแมพ', text: 'ต้องหาคอมสักเครื่อง ถ้ามีคอมเก่าอยู่ ดูแท็บ Windows 7 / 8 หรือ Linux', goto: 'win-old' }
+      ]
+    },
+    mac: {
+      label: 'Mac',
+      verdict: [
+        ['เล่นเกม', 'good', 'ติดตั้ง Roblox ตัวทางการได้เลย'],
+        ['สร้างแมพ', 'good', 'ใช้ Roblox Studio ตัวทางการ']
+      ],
+      steps: [
+        { title: 'ติดตั้ง Roblox', text: 'เข้า roblox.com ล็อกอิน แล้วกดเล่นเกมใดก็ได้ ตัวติดตั้งจะโหลดให้เอง', links: [{ href: L.dl, label: 'หน้าดาวน์โหลดของ Roblox' }] },
+        { title: 'ติดตั้ง Studio ถ้าจะสร้างแมพ', text: 'ดาวน์โหลด Roblox Studio จากหน้าสำหรับนักสร้าง', links: [{ href: L.create, label: 'create.roblox.com' }] }
+      ]
+    }
+  };
+  const ORDER = ['win-new', 'win-old', 'linux', 'android', 'ios', 'mac'];
+  const DESKTOP_CHECK = ['win-new', 'win-old', 'linux'];
+
+  /* ---------- detection ---------- */
+  function probeGL() {
+    try {
+      const gl = document.createElement('canvas').getContext('webgl2');
+      if (!gl) return { gl2: false, renderer: null };
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const r = ext ? gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER);
+      const lose = gl.getExtension('WEBGL_lose_context');
+      if (lose) lose.loseContext();
+      return { gl2: true, renderer: r ? String(r) : null };
+    } catch (e) {
+      return { gl2: null, renderer: null };
+    }
+  }
+
+  function detect() {
+    const ua = navigator.userAgent || '';
+    const uad = navigator.userAgentData;
+    const plat = (uad && uad.platform) || navigator.platform || '';
+    const info = {
+      os: 'unknown', nt: null, bits: null, arch: null,
+      mem: navigator.deviceMemory || null,
+      cores: navigator.hardwareConcurrency || null,
+      gl2: null, renderer: null,
+      screen: (window.screen && screen.width && screen.height) ? screen.width + '×' + screen.height : null
+    };
+    if (/Android/i.test(ua)) info.os = 'android';
+    else if (/iPhone|iPad|iPod/i.test(ua) || (/Mac/i.test(plat) && navigator.maxTouchPoints > 1)) info.os = 'ios';
+    else if (/CrOS/.test(ua)) info.os = 'chromeos';
+    else if (/Windows/i.test(ua)) info.os = 'windows';
+    else if (/Mac/i.test(plat) || /Macintosh/.test(ua)) info.os = 'mac';
+    else if (/Linux|X11/i.test(ua)) info.os = 'linux';
+
+    const m = /Windows NT (\d+)(?:\.(\d+))?/.exec(ua);
+    if (m) info.nt = parseFloat(m[1] + '.' + (m[2] || '0'));
+
+    if (info.os === 'linux') {
+      if (/x86_64|amd64/i.test(ua)) { info.bits = 64; info.arch = 'x86'; }
+      else if (/i[3-6]86/i.test(ua)) { info.bits = 32; info.arch = 'x86'; }
+      else if (/aarch64|arm64/i.test(ua)) { info.bits = 64; info.arch = 'arm'; }
+    }
+    const gl = probeGL();
+    info.gl2 = gl.gl2;
+    info.renderer = gl.renderer;
+    return info;
+  }
+
+  async function refine(info) {
+    const u = navigator.userAgentData;
+    if (!u || !u.getHighEntropyValues) return;
+    try {
+      const v = await u.getHighEntropyValues(['architecture', 'bitness']);
+      if (v.bitness) info.bits = parseInt(v.bitness, 10) || info.bits;
+      if (v.architecture) info.arch = v.architecture;
+    } catch (e) { /* the browser declined, keep the guess */ }
+  }
+
+  function mapTarget(i) {
+    switch (i.os) {
+      case 'windows': return ((i.nt && i.nt < 10) || i.bits === 32) ? 'win-old' : 'win-new';
+      case 'linux': return 'linux';
+      case 'android':
+      case 'chromeos': return 'android';
+      case 'ios': return 'ios';
+      case 'mac': return 'mac';
+      default: return null;
+    }
+  }
+
+  function osLabel(i) {
+    switch (i.os) {
+      case 'windows':
+        if (i.nt == null) return 'Windows';
+        if (i.nt >= 10) return 'Windows 10 / 11';
+        if (i.nt >= 6.3) return 'Windows 8.1';
+        if (i.nt >= 6.2) return 'Windows 8';
+        if (i.nt >= 6.1) return 'Windows 7';
+        if (i.nt >= 6) return 'Windows Vista';
+        return 'Windows XP หรือเก่ากว่า';
+      case 'mac': return 'macOS';
+      case 'linux': return 'Linux';
+      case 'android': return 'Android';
+      case 'ios': return 'iOS / iPadOS';
+      case 'chromeos': return 'ChromeOS';
+      default: return 'ไม่ทราบ';
+    }
+  }
+
+  function archLabel(i) {
+    const parts = [];
+    if (i.arch) parts.push(i.arch === 'x86' ? 'x86' : i.arch === 'arm' ? 'ARM' : i.arch);
+    if (i.bits) parts.push(i.bits + '-bit');
+    return parts.length ? parts.join(' · ') : 'ไม่ทราบ';
+  }
+
+  function memLabel(i) {
+    if (!i.mem) return 'เบราว์เซอร์นี้ไม่บอก';
+    if (i.mem >= 8) return '8 GB ขึ้นไป';
+    return '≈ ' + i.mem + ' GB';
+  }
+
+  function gfxLabel(i) {
+    if (i.gl2 === true) return i.renderer ? 'WebGL2 ใช้ได้ · ' + i.renderer : 'WebGL2 ใช้ได้';
+    if (i.gl2 === false) return 'WebGL2 ใช้ไม่ได้';
+    return 'ตรวจไม่ได้';
+  }
+
+  /* ---------- state ---------- */
+  const info = detect();
+  const state = { detected: mapTarget(info), target: null, chose: false };
+  state.target = state.detected;
+
+  function choose(id) {
+    state.target = id;
+    state.chose = true;
+    render();
+  }
+
+  /* ---------- copy ---------- */
+  function flash(btn, msg) {
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = msg;
+    clearTimeout(btn._t);
+    btn._t = setTimeout(() => { btn.textContent = btn.dataset.label; }, 2000);
+  }
+
+  async function copy(text, btn, node, det) {
+    let done = false;
+    try { await navigator.clipboard.writeText(text); done = true; } catch (e) { /* fall back below */ }
+    if (done) { flash(btn, 'คัดลอกแล้ว'); return; }
+    if (det) det.open = true;
+    if (node) {
+      const r = document.createRange();
+      r.selectNodeContents(node);
+      const sel = window.getSelection();
+      sel.removeAllRanges();
+      sel.addRange(r);
+    }
+    flash(btn, 'เลือกข้อความแล้ว กด Ctrl+C');
+  }
+
+  function cmdBlock(text) {
+    const pre = h('pre', null, h('code', null, text));
+    const btn = h('button', { class: 'btn', type: 'button', onclick: () => copy(text, btn, pre) }, 'คัดลอก');
+    return h('div', { class: 'cmd' }, pre, btn);
+  }
+
+  function scriptBlock() {
+    const text = (document.getElementById('setup-script').textContent || '').replace(/^\n/, '');
+    const lines = text.split('\n').length;
+    const pre = h('pre', null, h('code', null, text));
+    const det = h('details', { class: 'scriptview' }, h('summary', null, 'ดูสคริปต์ทั้งหมด (' + lines + ' บรรทัด)'), pre);
+    const btn = h('button', { class: 'btn', type: 'button', onclick: () => copy(text, btn, pre, det) }, 'คัดลอกสคริปต์');
+    return h('div', { class: 'body' }, h('div', { class: 'scriptrow' }, btn), det);
+  }
+
+  /* ---------- render ---------- */
+  function renderReadout() {
+    const rows = [
+      ['ระบบ', osLabel(info)],
+      ['สถาปัตยกรรม', archLabel(info)],
+      ['RAM', memLabel(info)],
+      ['CPU', info.cores ? info.cores + ' เธรด' : 'ไม่ทราบ'],
+      ['กราฟิก', gfxLabel(info)],
+      ['หน้าจอ', info.screen || 'ไม่ทราบ']
+    ];
+    const dl = $('#readout');
+    dl.replaceChildren(...rows.map(([k, v]) => h('div', null, h('dt', null, k), h('dd', { class: /^(WebGL2|\d)/.test(v) ? 'mono' : '' }, v))));
+  }
+
+  function renderTargets() {
+    $('#targets').replaceChildren(...ORDER.map((id) =>
+      h('button', { class: 'chip', type: 'button', 'aria-pressed': String(id === state.target), onclick: () => choose(id) },
+        T[id].label, id === state.detected && h('span', { class: 'tag' }, 'เครื่องนี้'))));
+  }
+
+  function checkRows(id) {
+    const rows = [];
+    const sober = id === 'linux' || id === 'win-old';
+    if (info.bits === 64) rows.push(['good', 'ผ่าน', 'CPU และระบบเป็น 64-bit']);
+    else if (info.bits === 32) rows.push(['bad', 'ไม่ผ่าน', 'เครื่องนี้เป็น 32-bit ตัวทางการและ Sober รันไม่ได้']);
+    else rows.push(['muted', 'ไม่ทราบ', 'เบราว์เซอร์ไม่บอกว่าเป็น 32 หรือ 64-bit']);
+
+    if (info.gl2 === true) rows.push(['good', 'ผ่าน', sober ? 'กราฟิกรองรับ WebGL2 ใกล้เคียงกับ OpenGL ES 3.0 ที่ Sober ต้องการ' : 'กราฟิกรองรับ WebGL2']);
+    else if (info.gl2 === false) rows.push(['warn', 'ระวัง', 'เบราว์เซอร์เปิด WebGL2 ไม่ได้ การ์ดจอหรือไดรเวอร์อาจเก่า ลองอัปเดตไดรเวอร์']);
+    else rows.push(['muted', 'ไม่ทราบ', 'ตรวจกราฟิกจากเบราว์เซอร์ไม่ได้']);
+
+    if (info.mem && info.mem >= 4) rows.push(['good', 'ผ่าน', 'RAM ' + memLabel(info)]);
+    else if (info.mem) rows.push(['warn', 'ระวัง', 'RAM ' + memLabel(info) + ' น้อย เกมอาจกระตุก และ Studio อาจเปิดไม่ไหว']);
+    else rows.push(['muted', 'ไม่ทราบ', 'เบราว์เซอร์ไม่บอกขนาด RAM']);
+    return rows;
+  }
+
+  function renderVerdict() {
+    const box = $('#verdict');
+    const note = $('#verdict-note');
+    const t = state.target && T[state.target];
+    $('#verdict-title').textContent = t ? 'สรุปสำหรับ ' + t.label : 'สรุป';
+    box.replaceChildren();
+    note.hidden = true;
+    if (!t) {
+      box.append(h('div', { class: 'vrow' }, h('p', { class: 'vtext' }, 'เบราว์เซอร์นี้ไม่บอกชนิดเครื่อง เลือกจากรายการด้านบนได้เลย')));
+      return;
+    }
+    t.verdict.forEach(([label, st, text]) => {
+      box.append(h('div', { class: 'vrow' },
+        h('div', { class: 'vhead' }, h('span', { class: 'vlabel' }, label), h('span', { class: 'pill ' + st }, STATE[st])),
+        h('p', { class: 'vtext' }, text)));
+    });
+    if (DESKTOP_CHECK.includes(state.target)) {
+      if (state.target === state.detected) {
+        box.append(h('div', { class: 'vrow' },
+          h('div', { class: 'vhead' }, h('span', { class: 'vlabel' }, 'ผลตรวจจากเครื่องนี้')),
+          h('ul', { class: 'checks' }, checkRows(state.target).map(([cls, word, text]) =>
+            h('li', null, h('span', { class: 'pill ' + cls }, word), h('span', { class: 'txt' }, text))))));
+      } else {
+        note.textContent = 'ผลตรวจด้านบนเป็นของเครื่องที่เปิดหน้านี้ ถ้าจะใช้กับคอมอีกเครื่อง ให้รันสคริปต์โหมด --check บนเครื่องนั้น';
+        note.hidden = false;
+      }
+    }
+    if (t.req) {
+      note.textContent = (note.hidden ? '' : note.textContent + ' ') + t.req;
+      note.hidden = false;
+    }
+  }
+
+  function renderSteps() {
+    const sec = $('#steps-sec');
+    const root = $('#steps');
+    const t = state.target && T[state.target];
+    root.replaceChildren();
+    sec.hidden = !t;
+    if (!t) return;
+    $('#steps-title').textContent = 'ขั้นตอนบน ' + t.label;
+    root.append(h('ol', { class: 'steps' }, t.steps.map((s) =>
+      h('li', null,
+        h('div', { class: 'body' },
+          h('h3', null, s.title),
+          s.text && h('p', null, s.text),
+          (s.cmd || []).map(cmdBlock),
+          s.script && scriptBlock(),
+          s.links && h('ul', { class: 'links' }, s.links.map((l) =>
+            h('li', null, h('a', { href: l.href, target: '_blank', rel: 'noopener noreferrer' }, l.label)))),
+          s.goto && h('div', null, h('button', { class: 'btn', type: 'button', onclick: () => { choose(s.goto); $('#targets-sec').scrollIntoView(); } }, 'ไปที่ ' + T[s.goto].label)))))));
+  }
+
+  function render() {
+    renderReadout();
+    renderTargets();
+    renderVerdict();
+    renderSteps();
+  }
+
+  render();
+  refine(info).then(() => {
+    state.detected = mapTarget(info);
+    if (!state.chose) state.target = state.detected;
+    render();
+  });
+})();
+</script>
+</body>
+</html>
